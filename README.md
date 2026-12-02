@@ -13,7 +13,7 @@ The demo also uses [BlazorMonaco](https://github.com/serdarciplak/BlazorMonaco).
 Add `SpawnDev.BlazorJS.CodeRunner` package reference to your `Project.csproj`
 ```xml
 <ItemGroup>
-	<PackageReference Include="SpawnDev.BlazorJS.CodeRunner" Version="2.1.0" />
+	<PackageReference Include="SpawnDev.BlazorJS.CodeRunner" Version="2.1.1" />
 </ItemGroup>
 ```
 
