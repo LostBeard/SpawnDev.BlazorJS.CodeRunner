@@ -49,8 +49,35 @@
 		<PackageReference Include="System.Runtime.Loader" Version="4.3.0" />
 		<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.13.0" />
 		<PackageReference Include="Microsoft.CodeAnalysis.CSharp.Features" Version="4.13.0" />
-		<PackageReference Include="Microsoft.CodeAnalysis.Razor" Version="6.0.36" />
+		<!--
+			The Razor compiler. Microsoft.CodeAnalysis.Razor 6.x (the .NET 6 compiler) does not know @bind:after / @bind:get / @bind:set
+			(issue #2): it emitted "@bind:after" as a plain attribute. The current compiler ships only inside the Razor toolset package
+			(source-generators\Microsoft.CodeAnalysis.Razor.Compiler.dll), the same way TryMudBlazor references it. It is not a package
+			dependency of ours, so the dll is referenced directly and packed into lib\ below.
+			9.0.0-preview.24555.4 is built against Roslyn 4.13, the Microsoft.CodeAnalysis.CSharp version above.
+		-->
+		<PackageReference Include="Microsoft.Net.Compilers.Razor.Toolset" Version="9.0.0-preview.24555.4" PrivateAssets="all" IncludeAssets="none" GeneratePathProperty="true" />
 	</ItemGroup>
+
+	<ItemGroup>
+		<Reference Include="$(PkgMicrosoft_Net_Compilers_Razor_Toolset)\source-generators\Microsoft.CodeAnalysis.Razor.Compiler.dll" />
+	</ItemGroup>
+
+	<!--
+		Pack the compiler into lib\<tfm>\ (it is not a package dependency). Done per target framework because the toolset path property
+		is only set in the per-framework builds. The compiler loads Utilities.Shared and ObjectPool from beside it;
+		System.Collections.Immutable in that folder is in the framework.
+	-->
+	<PropertyGroup>
+		<TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);PackRazorCompiler</TargetsForTfmSpecificBuildOutput>
+	</PropertyGroup>
+	<Target Name="PackRazorCompiler">
+		<ItemGroup>
+			<BuildOutputInPackage Include="$(PkgMicrosoft_Net_Compilers_Razor_Toolset)\source-generators\Microsoft.CodeAnalysis.Razor.Compiler.dll" />
+			<BuildOutputInPackage Include="$(PkgMicrosoft_Net_Compilers_Razor_Toolset)\source-generators\Microsoft.AspNetCore.Razor.Utilities.Shared.dll" />
+			<BuildOutputInPackage Include="$(PkgMicrosoft_Net_Compilers_Razor_Toolset)\source-generators\Microsoft.Extensions.ObjectPool.dll" />
+		</ItemGroup>
+	</Target>
 
 	<ItemGroup>
 	  <ProjectReference Include="..\MetadataReferenceService.BlazorWasm\MetadataReferenceService.BlazorWasm.csproj" />

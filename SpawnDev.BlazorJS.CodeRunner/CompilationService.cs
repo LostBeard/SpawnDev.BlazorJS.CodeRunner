@@ -23,24 +23,6 @@
     using System.Text;
     using System.Threading.Tasks;
 
-    class SimpleRazorConfiguration : RazorConfiguration
-    {
-        string _ConfigurationName = "";
-        public override string ConfigurationName => _ConfigurationName;
-        IReadOnlyList<RazorExtension> _Extensions;
-        public override IReadOnlyList<RazorExtension> Extensions => _Extensions;
-        RazorLanguageVersion _LanguageVersion;
-        public override RazorLanguageVersion LanguageVersion => _LanguageVersion;
-        bool _UseConsolidatedMvcViews = false;
-        public override bool UseConsolidatedMvcViews => _UseConsolidatedMvcViews;
-        public SimpleRazorConfiguration(RazorLanguageVersion razorLanguageVersion, string configuration, IReadOnlyList<RazorExtension> extensions, bool useConsolidatedMvcViews = false)
-        {
-            _LanguageVersion = razorLanguageVersion;
-            _ConfigurationName = configuration;
-            _Extensions = extensions;
-            _UseConsolidatedMvcViews = useConsolidatedMvcViews;
-        }
-    }
     public class CompilationService
     {
         public const string DefaultRootNamespace = $"SpawnDev.UserComponents";
@@ -70,7 +52,10 @@
         private static CSharpParseOptions _cSharpParseOptions;
 
         private readonly RazorProjectFileSystem fileSystem = new VirtualRazorProjectFileSystem();
-        private readonly RazorConfiguration configuration = new SimpleRazorConfiguration(RazorLanguageVersion.Latest, "Blazor", ImmutableArray<RazorExtension>.Empty);
+        private readonly RazorConfiguration configuration = new(
+            RazorLanguageVersion.Latest,
+            ConfigurationName: "Blazor",
+            Extensions: ImmutableArray<RazorExtension>.Empty);
 
         BlazorWasmMetadataReferenceService BlazorWasmMetadataReferenceService;
         public CompilationService(BlazorWasmMetadataReferenceService blazorWasmMetadataReferenceService)
