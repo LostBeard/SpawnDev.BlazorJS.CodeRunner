@@ -13,22 +13,11 @@ The demo also uses [BlazorMonaco](https://github.com/serdarciplak/BlazorMonaco).
 Add `SpawnDev.BlazorJS.CodeRunner` package reference to your `Project.csproj`
 ```xml
 <ItemGroup>
-	<PackageReference Include="SpawnDev.BlazorJS.CodeRunner" Version="2.0.0-rc.9" />
+	<PackageReference Include="SpawnDev.BlazorJS.CodeRunner" Version="2.0.0" />
 </ItemGroup>
 ```
 
-CodeRunner uses Microsoft.CodeAnalysis.CSharp. Microsoft now publishes that library on one of their Azure Nuget package hosts, referred to as `dotnet-tools`. That source has to be added to your project's `.csproj` file inside of a `<RestoreAdditionalProjectSources>` node.
-
-Add the package package source to your `Project.csproj`  
-Reference: https://github.com/dotnet/aspnetcore/blob/main/NuGet.config  
-```xml
-<!-- CodeRunner dependency - package source for Microsoft.CodeAnalysis.CSharp -->
-<PropertyGroup>
-	<RestoreAdditionalProjectSources>
-		https://pkgs.dev.azure.com/dnceng/public/_packaging/dotnet-tools/nuget/v3/index.json;
-	</RestoreAdditionalProjectSources>
-</PropertyGroup>
-```
+No extra package source is needed: the Razor compiler CodeRunner uses (the same one as [TryMudBlazor](https://github.com/MudBlazor/TryMudBlazor), which supports `@bind:after`, `@bind:get` and `@bind:set`) is included in the package, and its other dependencies are on nuget.org.
 
 Add the service to your `Program.cs`
 ```cs

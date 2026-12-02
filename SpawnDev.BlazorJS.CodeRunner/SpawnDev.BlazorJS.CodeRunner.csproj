@@ -1,10 +1,11 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
 		<TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
-		<Version>2.0.0-rc.1</Version>
+		<Version>2.0.0</Version>
+		<PackageReleaseNotes>Current Razor compiler (@bind:after works); loads references from .NET 9/10 fingerprinted publishes; no extra package source needed.</PackageReleaseNotes>
 		<GeneratePackageOnBuild>True</GeneratePackageOnBuild>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<EmbedAllSources>true</EmbedAllSources>
@@ -76,11 +77,27 @@
 			<BuildOutputInPackage Include="$(PkgMicrosoft_Net_Compilers_Razor_Toolset)\source-generators\Microsoft.CodeAnalysis.Razor.Compiler.dll" />
 			<BuildOutputInPackage Include="$(PkgMicrosoft_Net_Compilers_Razor_Toolset)\source-generators\Microsoft.AspNetCore.Razor.Utilities.Shared.dll" />
 			<BuildOutputInPackage Include="$(PkgMicrosoft_Net_Compilers_Razor_Toolset)\source-generators\Microsoft.Extensions.ObjectPool.dll" />
+			<BuildOutputInPackage Include="$(OutDir)MetadataReferenceService.BlazorWasm.dll;$(OutDir)MetadataReferenceService.Abstractions.dll" />
 		</ItemGroup>
 	</Target>
 
+	<!--
+		MetadataReferenceService.BlazorWasm (+ .Abstractions) is a modified copy of Stef Heyenrath's library (fingerprinted asset names, Webcil).
+		It is not a published package of ours, so it is packed into lib\<tfm>\ (PackRazorCompiler below) instead of becoming a package
+		dependency, and its own package dependencies are declared here.
+	-->
 	<ItemGroup>
-	  <ProjectReference Include="..\MetadataReferenceService.BlazorWasm\MetadataReferenceService.BlazorWasm.csproj" />
+		<ProjectReference Include="..\MetadataReferenceService.BlazorWasm\MetadataReferenceService.BlazorWasm.csproj" PrivateAssets="all" />
+		<PackageReference Include="Stef.Validation" Version="0.1.1" />
+	</ItemGroup>
+	<ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
+		<PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="8.0.0" />
+	</ItemGroup>
+	<ItemGroup Condition="'$(TargetFramework)' == 'net9.0'">
+		<PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="9.0.8" />
+	</ItemGroup>
+	<ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+		<PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.0" />
 	</ItemGroup>
 
 	<ItemGroup>
