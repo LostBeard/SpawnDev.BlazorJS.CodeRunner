@@ -73,11 +73,16 @@
 		<TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);PackRazorCompiler</TargetsForTfmSpecificBuildOutput>
 	</PropertyGroup>
 	<Target Name="PackRazorCompiler">
+		<!-- The vendored assemblies, from each project's own build output (its TargetPath), not this project's copy-local OutDir: that copy was
+		     measured stale (an older MetadataReferenceService.BlazorWasm.dll packed for net8.0/net9.0 while the project's own output was current). -->
+		<MSBuild Projects="..\MetadataReferenceService.BlazorWasm\MetadataReferenceService.BlazorWasm.csproj;..\MetadataReferenceService.Abstractions\MetadataReferenceService.Abstractions.csproj" Targets="GetTargetPath" Properties="TargetFramework=$(TargetFramework);Configuration=$(Configuration)">
+			<Output TaskParameter="TargetOutputs" ItemName="_VendoredAssembly" />
+		</MSBuild>
 		<ItemGroup>
+			<BuildOutputInPackage Include="@(_VendoredAssembly)" />
 			<BuildOutputInPackage Include="$(PkgMicrosoft_Net_Compilers_Razor_Toolset)\source-generators\Microsoft.CodeAnalysis.Razor.Compiler.dll" />
 			<BuildOutputInPackage Include="$(PkgMicrosoft_Net_Compilers_Razor_Toolset)\source-generators\Microsoft.AspNetCore.Razor.Utilities.Shared.dll" />
 			<BuildOutputInPackage Include="$(PkgMicrosoft_Net_Compilers_Razor_Toolset)\source-generators\Microsoft.Extensions.ObjectPool.dll" />
-			<BuildOutputInPackage Include="$(OutDir)MetadataReferenceService.BlazorWasm.dll;$(OutDir)MetadataReferenceService.Abstractions.dll" />
 		</ItemGroup>
 	</Target>
 
