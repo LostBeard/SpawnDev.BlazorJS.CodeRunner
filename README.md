@@ -13,7 +13,7 @@ The demo also uses [BlazorMonaco](https://github.com/serdarciplak/BlazorMonaco).
 Add `SpawnDev.BlazorJS.CodeRunner` package reference to your `Project.csproj`
 ```xml
 <ItemGroup>
-	<PackageReference Include="SpawnDev.BlazorJS.CodeRunner" Version="2.0.0" />
+	<PackageReference Include="SpawnDev.BlazorJS.CodeRunner" Version="2.1.0" />
 </ItemGroup>
 ```
 
@@ -23,6 +23,11 @@ Add the service to your `Program.cs`
 ```cs
 // Adds the CompilationService as a scoped service
 builder.Services.AddCompilerService();
+```
+
+On desktop or server .NET (no browser), references come from the loaded assemblies' files instead:
+```cs
+services.AddCompilerService<FileMetadataReferenceService>();
 ```
 
 BasicBlazorExample from the demo project in this repo.  

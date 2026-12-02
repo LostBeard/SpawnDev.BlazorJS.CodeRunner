@@ -1,5 +1,6 @@
 ﻿namespace SpawnDev.BlazorJS.CodeRunner
 {
+    using MetadataReferenceService.Abstractions;
     using MetadataReferenceService.Abstractions.Types;
     using MetadataReferenceService.BlazorWasm;
     using Microsoft.AspNetCore.Components;
@@ -57,10 +58,15 @@
             ConfigurationName: "Blazor",
             Extensions: ImmutableArray<RazorExtension>.Empty);
 
-        BlazorWasmMetadataReferenceService BlazorWasmMetadataReferenceService;
-        public CompilationService(BlazorWasmMetadataReferenceService blazorWasmMetadataReferenceService)
+        readonly IMetadataReferenceService _referenceService;
+        /// <summary>
+        /// Creates a compilation service that gets its metadata references from <paramref name="metadataReferenceService"/>:
+        /// <see cref="BlazorWasmMetadataReferenceService"/> in the browser (downloads the app's assemblies),
+        /// <see cref="FileMetadataReferenceService"/> on desktop / server (reads the loaded assemblies' files).
+        /// </summary>
+        public CompilationService(IMetadataReferenceService metadataReferenceService)
         {
-            BlazorWasmMetadataReferenceService = blazorWasmMetadataReferenceService;
+            _referenceService = metadataReferenceService;
         }
 
         Task? _Init = null;
@@ -92,7 +98,13 @@
                 {
                     continue;
                 }
-                referenceTasks.Add(BlazorWasmMetadataReferenceService.CreateAsync(AssemblyDetails.FromAssembly(assembly)));
+                // Off the browser an assembly loaded from bytes (Assembly.Load(byte[]), e.g. an earlier compile) has no file to reference.
+                // In the browser every assembly has an empty Location and the reference service downloads it by name.
+                if (!OperatingSystem.IsBrowser() && string.IsNullOrEmpty(assembly.Location))
+                {
+                    continue;
+                }
+                referenceTasks.Add(_referenceService.CreateAsync(AssemblyDetails.FromAssembly(assembly)));
             }
             await Task.WhenAll(referenceTasks);
             var references = referenceTasks.Select(o => o.Result).ToList();
