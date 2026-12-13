@@ -4,8 +4,8 @@
 		<TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
-		<Version>2.1.1</Version>
-		<PackageReleaseNotes>Compiles on desktop / server too: CompilationService takes IMetadataReferenceService (FileMetadataReferenceService off the browser).</PackageReleaseNotes>
+		<Version>2.1.2</Version>
+		<PackageReleaseNotes>2.1.2 - Security: net10.0 on Microsoft.AspNetCore.Components.WebAssembly 10.0.16 (CVE-2026-136568). No code change.</PackageReleaseNotes>
 		<GeneratePackageOnBuild>True</GeneratePackageOnBuild>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<EmbedAllSources>true</EmbedAllSources>
@@ -102,7 +102,7 @@
 		<PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="9.0.8" />
 	</ItemGroup>
 	<ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
-		<PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.0" />
+		<PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.16" />
 	</ItemGroup>
 
 	<ItemGroup>
